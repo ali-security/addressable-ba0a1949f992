@@ -19,6 +19,7 @@
 
 require "addressable/version"
 require "addressable/idna"
+require "addressable/unicode_normalization"
 require "public_suffix"
 
 ##
@@ -589,7 +590,7 @@ module Addressable
       unencoded = self.unencode_component(component, String, leave_encoded)
       begin
         encoded = self.encode_component(
-          unencoded.unicode_normalize(:nfc),
+          UnicodeNormalization.normalize(unencoded, :nfc),
           character_class,
           leave_encoded
         )
@@ -697,7 +698,8 @@ module Addressable
       components.each do |key, value|
         if value != nil
           begin
-            components[key] = value.to_str.unicode_normalize(:nfc)
+            components[key] =
+              UnicodeNormalization.normalize(value.to_str, :nfc)
           rescue ArgumentError
             # Likely a malformed UTF-8 character, skip unicode normalization
             components[key] = value.to_str
